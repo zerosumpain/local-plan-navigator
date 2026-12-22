@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Local Plan Navigator \u2014 a GOV.UK-styled prototype that helps local planning authorities find their way through the 30-month local plan process (England).",
+  "description": "Local Plan Navigator — a GOV.UK-styled prototype that helps local planning authorities find their way through the 30-month local plan process (England).",
   "scripts": {
     "build": "node build.mjs",
     "watch": "node build.mjs --watch",
@@ -34,5 +34,9 @@
     "playwright": "1.61.1",
     "sass": "1.92.1",
     "turndown": "7.2.4"
+  },
+  "overrides": {
+    "sharp": "0.35.6",
+    "adm-zip": "0.6.1"
   }
 }
