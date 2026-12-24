@@ -3,7 +3,7 @@
 ## Code
 
 Copyright (c) 2026 John Kelly. All of the prototype's own code — everything in this
-repository except the government texts and GOV.UK Frontend described below, including
+repository except the government texts, GOV.UK Frontend and the font described below, including
 `src/`, `scripts/`, `server/`, `gateway/`, `deploy/`, `tests/`, `docs/`, `.github/`,
 `build.mjs` and the `Dockerfile` — is released under the MIT Licence:
 
@@ -38,3 +38,10 @@ government service and is not affiliated with MHCLG or the Planning Inspectorate
 [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend) is used under the MIT
 Licence. The GOV.UK crown logo, the royal coat of arms and the GDS Transport typeface are
 NOT used: they are reserved for services on GOV.UK, and this is not one.
+
+## Inter
+
+`server/sr-bar/inter-800.woff2` is a subset of [Inter](https://github.com/rsms/inter),
+Copyright 2016 The Inter Project Authors, used under the
+[SIL Open Font Licence 1.1](https://openfontlicense.org). Only the strangeramblings.com
+bar uses it.

@@ -11,7 +11,7 @@ import { zipSync, strToU8 } from 'fflate';
 
 const INCLUDE_DIRS = ['src', 'scripts', 'server', 'gateway', 'deploy', '.github', 'content', 'tests', 'docs', 'public'];
 const INCLUDE_FILES = ['build.mjs', 'Dockerfile', '.dockerignore', 'package.json', 'package-lock.json', 'README.md', 'LICENCE.md', '.gitignore'];
-const SHOW_ON_PAGE = (p) => !p.startsWith('content/sources/') && !p.startsWith('public/') && p !== 'package-lock.json' && !p.endsWith('.png');
+const SHOW_ON_PAGE = (p) => !p.startsWith('content/sources/') && !p.startsWith('public/') && p !== 'package-lock.json' && !/\.(png|woff2)$/.test(p);
 
 // The dependencies, with why each is here. Kept by hand so the page can say
 // something more useful than a version number.

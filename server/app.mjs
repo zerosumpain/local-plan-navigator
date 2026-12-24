@@ -19,7 +19,7 @@
 // admin may use the admin page. Anyone else sees a page saying the prototype is
 // private and how to get a link, and every API answers 401.
 import { createReadStream } from 'node:fs';
-import { realpath, stat } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, relative, resolve, sep } from 'node:path';
 import { answerPrompt, loadCorpus, parseAskBody, pickChunks, SYSTEM_PROMPT } from './ask.mjs';
 import { createAccess } from './access.mjs';
@@ -77,7 +77,8 @@ async function sendFile(req, res, path, size, status = 200) {
   createReadStream(path).pipe(res);
 }
 
-async function serveFile(req, res, root) {
+/** `page`, if the access mode has one, may add to a page's HTML as it is served. */
+async function serveFile(req, res, root, page) {
   const url = new URL(req.url, 'http://localhost');
   const rawPath = url.pathname;
   if (rawPath === MOUNT) {
@@ -109,6 +110,12 @@ async function serveFile(req, res, root) {
   const actual = await realpath(path).catch(() => null);
   if (!actual || !inside(actual) || relative(base, actual).startsWith('..')) {
     send(res, 403, 'Forbidden'); return;
+  }
+  if (page && extname(path) === '.html') {
+    const body = Buffer.from(page(await readFile(path, 'utf8')));
+    res.writeHead(200, { ...COMMON, 'Content-Type': TYPES['.html'], 'Content-Length': body.length });
+    res.end(req.method === 'HEAD' ? undefined : body);
+    return;
   }
   await sendFile(req, res, path, details.size);
 }
@@ -167,7 +174,8 @@ export function createApp({
   const store = settings ?? createSettingsStore({ dir: stateDir, secret: settingsKey });
   const model = llm ?? createLlm({ settings: store, stateDir, retryDelayMs });
 
-  // The access mode, behind one shape: decide(req) -> { access, email, setCookies }.
+  // The access mode, behind one shape: decide(req) -> { access, email, setCookies },
+  // and optionally page(html) -> html.
   // sr-projects is imported only when it is used, so a copy with server/sr-projects.mjs
   // and gateway/ deleted still runs the other two modes untouched.
   const gate = (async () => {
@@ -268,7 +276,7 @@ export function createApp({
     const isOpen = OPEN.some((p) => pathname === p.replace(/\/$/, '') || pathname.startsWith(p));
     if (isOpen) {
       if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, 'Method not allowed'); return; }
-      try { await serveFile(req, res, distDir); }
+      try { await serveFile(req, res, distDir, doors.page); }
       catch { if (!res.headersSent) send(res, 500, 'File unavailable'); else res.destroy(); }
       return;
     }
@@ -313,7 +321,7 @@ export function createApp({
 
     if (pathname === MOUNT || pathname.startsWith(`${MOUNT}/`)) {
       if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, 'Method not allowed'); return; }
-      try { await serveFile(req, res, distDir); }
+      try { await serveFile(req, res, distDir, doors.page); }
       catch { if (!res.headersSent) send(res, 500, 'File unavailable'); else res.destroy(); }
       return;
     }

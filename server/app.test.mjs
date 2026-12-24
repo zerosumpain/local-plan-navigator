@@ -37,7 +37,7 @@ const asAdmin = (extra = {}) => ({ cookie: adminCookie, ...extra });
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'lpn-server-test-'));
   for (const dir of ['data', 'about', 'admin', 'private', 'sign-in', 'assets']) await mkdir(join(root, dir));
-  await writeFile(join(root, 'index.html'), '<h1>Local Plan Navigator</h1>');
+  await writeFile(join(root, 'index.html'), '<header>GOV.UK</header><h1>Local Plan Navigator</h1>');
   await writeFile(join(root, 'about/index.html'), '<h1>About</h1>');
   await writeFile(join(root, 'admin/index.html'), '<h1>Administration</h1>');
   await writeFile(join(root, 'private/index.html'), '<h1>This prototype is private</h1>');
@@ -105,6 +105,8 @@ test('the admin signs in with the passphrase; a wrong one, or one from another s
     assert.ok(cookies.some((c) => c.startsWith('lpn_admin=') && c.includes(`Path=${path};`) && /HttpOnly/.test(c) && /Secure/.test(c) && /SameSite=Lax/.test(c)), path);
   }
   adminCookie = jar(signedIn).split('; ')[0];
+  // No other site's bar on a copy that runs on its own.
+  assert.equal(await (await get(`${MOUNT}/`, asAdmin())).text(), '<header>GOV.UK</header><h1>Local Plan Navigator</h1>');
   const page = await get(`${MOUNT}/about/`, asAdmin());
   assert.equal(page.status, 200);
   assert.equal(page.headers.get('cache-control'), 'private, no-store');

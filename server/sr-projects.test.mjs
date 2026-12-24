@@ -27,7 +27,7 @@ const get = (path, headers = {}) => fetch(`${base}${path}`, { headers, redirect:
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'lpn-sr-'));
   for (const dir of ['data', 'admin', 'private', 'sign-in']) await mkdir(join(root, dir));
-  await writeFile(join(root, 'index.html'), '<h1>Local Plan Navigator</h1>');
+  await writeFile(join(root, 'index.html'), '<body><a href="#main-content">Skip</a><header>GOV.UK</header><h1>Local Plan Navigator</h1></body>');
   await writeFile(join(root, 'admin/index.html'), '<h1>Administration</h1>');
   await writeFile(join(root, 'private/index.html'), '<h1>This prototype is private</h1>');
   await writeFile(join(root, 'sign-in/index.html'), '<h1>Sign in</h1>');
@@ -103,4 +103,15 @@ test('"Sign in" goes to the site\'s own login and comes back to the admin page; 
   assert.equal(signIn.status, 303);
   assert.equal(signIn.headers.get('location'), `/login?callbackUrl=${encodeURIComponent(`${MOUNT}/admin/`)}`);
   assert.equal((await fetch(`${base}${API}/session`, { method: 'POST', body: '{"password":"x"}' })).status, 404);
+});
+
+test('the site\'s bar sits above the header for everyone, and offers only public places', async () => {
+  for (const who of [{ email: owner }, { project: 'share' }, { project: 'public' }]) {
+    const page = await get(`${MOUNT}/`, signed(`${MOUNT}/`, who));
+    const html = await page.text();
+    assert.match(html, /Skip<\/a><style>[\s\S]*<nav class="srbar"[\s\S]*<\/nav><header>GOV\.UK/);
+    const bar = /<nav class="srbar"[\s\S]*?<\/nav>/.exec(html)[0];
+    assert.deepEqual([...bar.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/', '/projects', `${MOUNT}/`]);
+    assert.equal(Number(page.headers.get('content-length')), Buffer.byteLength(html));
+  }
 });

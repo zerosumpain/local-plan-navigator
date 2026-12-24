@@ -9,10 +9,13 @@
 // request-bound assertion (deploy/app.json `sessionClaims: ["project"]`), which is
 // all this module reads.
 //
-// REMOVABLE. Spun up anywhere else, delete this file and gateway/, and run
+// It also puts the site's slim bar above every page (server/sr-bar/).
+//
+// REMOVABLE. Spun up anywhere else, delete this file, server/sr-bar/ and gateway/, and run
 // ACCESS_MODE=standalone (the navigator's own share links and admin sign-in,
 // server/access.mjs) or ACCESS_MODE=trusted-proxy — see docs/handover.md.
 import { verifyAssertion } from '../gateway/identity.mjs';
+import { siteBar } from './sr-bar/bar.mjs';
 
 const PROJECT_KEY = 'local-plan-navigator';
 const AUDIENCE = 'sr-local-plan-navigator';
@@ -65,6 +68,8 @@ export function createSrProjectsAccess({ gatewayKey, ownerEmail, mount, api }) {
         setCookies: access === 'share' ? shareCookies(req) : [],
       };
     },
+    // Everyone gets the same bar: it offers only the site's public front pages.
+    page: siteBar({ name: 'Local Plan Navigator', href: `${mount}/` }),
     // Signing in is the site's own: its login page comes back to the admin page.
     signInRedirect: `/login?callbackUrl=${encodeURIComponent(`${mount}/admin/`)}`,
     // Share links are minted on /projects, not here.
