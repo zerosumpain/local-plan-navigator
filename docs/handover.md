@@ -15,7 +15,7 @@ copyright texts under the Open Government Licence; see `LICENCE.md`.
 | Model client | `server/llm.mjs`, `server/settings.mjs` | One place every model call goes through. Connections are chosen on the admin page. |
 | Access | `server/access.mjs` | `ACCESS_MODE=standalone`: its own administrator sign-in (a passphrase) and share links. Or, behind your own sign-in, `ACCESS_MODE=trusted-proxy`. |
 | Front | `server/front.mjs` | Routes to the active one of two web slots, for zero-downtime releases. Optional. |
-| strangeramblings.com layer | `server/sr-projects.mjs`, `gateway/`, the Dockerfile line copying `gateway/identity.mjs`, `deploy/`, `.github/workflows/release.yml`, `scripts/release.mjs`, `scripts/verify-*.mjs` | `ACCESS_MODE=sr-projects`: /projects sharing and the site's sign-in, through the site's gateway, plus the site's release lanes. Delete all of it — see below. |
+| strangeramblings.com layer | `server/sr-projects.mjs`, `server/sr-bar/`, `gateway/`, the Dockerfile line copying `gateway/identity.mjs`, `deploy/`, `.github/workflows/release.yml`, `scripts/release.mjs`, `scripts/verify-*.mjs` | `ACCESS_MODE=sr-projects`: /projects sharing and the site's sign-in, through the site's gateway, plus the site's release lanes. Delete all of it — see below. |
 
 ## Run it locally
 
@@ -112,7 +112,7 @@ cover. Retrieval does not involve the model and should not change.
 ## Removing the original host's parts
 
 If you are not deploying to strangeramblings.com, delete `server/sr-projects.mjs`,
-`server/sr-projects.test.mjs`, `gateway/`, the Dockerfile line that copies
+`server/sr-projects.test.mjs`, `server/sr-bar/` (the site's bar above each page), `gateway/`, the Dockerfile line that copies
 `gateway/identity.mjs`, `deploy/`, `.github/workflows/release.yml`, `scripts/release.mjs`,
 `scripts/verify-kit.mjs` and `scripts/verify-self-contained.mjs`; remove `verify-kit` and
 `sr-projects.mjs` from the `check` script; and set `ACCESS_MODE` to `standalone` or

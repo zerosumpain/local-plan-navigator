@@ -9,7 +9,7 @@ The deployment path is <https://strangeramblings.com/projects/local-plan-navigat
 It is private, and shared like the other /projects apps on strangeramblings.com: the
 owner sees it through the site's own sign-in, and anyone else needs a link from the Share
 button on its /projects card. That tie to the site is one removable layer
-(`server/sr-projects.mjs` and `gateway/`); spun up anywhere else, the navigator runs on
+(`server/sr-projects.mjs`, `server/sr-bar/` and `gateway/`); spun up anywhere else, the navigator runs on
 its own share links and admin sign-in instead (`docs/handover.md`). This is not a
 government service; it has no connection with MHCLG or the Planning Inspectorate.
 
@@ -119,6 +119,7 @@ reads. A share recipient's token is kept in that cookie for the pages and the AP
 links between pages keep working; their questions are rate-limited by address and count
 towards the daily cap. Like every /projects app, the navigator is unavailable while Main
 is. **This is the only part that knows about the site**: delete `server/sr-projects.mjs`,
+`server/sr-bar/` (the site's slim bar, added above the GOV.UK header as a page is served),
 `gateway/` and the Dockerfile line that copies it, and run another mode (`docs/handover.md`).
 
 The app environment file needs `OWNER_EMAIL`, `LOCAL_PLAN_NAVIGATOR_GATEWAY_KEY` (the same
