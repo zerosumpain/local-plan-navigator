@@ -5,7 +5,7 @@
 # lets scripts/release.mjs prove that the traffic switch actually took effect
 # rather than assuming it did.
 
-FROM node:22.23.2-bookworm-slim AS build
+FROM node:22.24.0-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 # --ignore-scripts: an extracted app must not run arbitrary postinstall code on a
@@ -14,7 +14,7 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM node:22.23.2-bookworm-slim
+FROM node:22.24.0-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production HOST=127.0.0.1 PORT=5372
 ARG RELEASE_ID=local-v1
